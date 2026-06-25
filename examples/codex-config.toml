@@ -1,0 +1,3 @@
+[mcp_servers.ensp-course-mcp]
+command = "ensp-course-mcp"
+args = []

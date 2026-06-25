@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+.Python
+.venv/
+venv/
+env/
+ENV/
+
+build/
+dist/
+*.egg-info/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.DS_Store
+Thumbs.db
+
+# Generated eNSP projects and local outputs.
+ENSP_Campus_MCP*/
+*.topo.bak
+*.log
+
+# Local editor and MCP client files.
+.idea/
+.vscode/
+.env
+.env.*
