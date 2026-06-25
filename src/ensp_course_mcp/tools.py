@@ -10,7 +10,7 @@ def _schema(properties: dict[str, Any], required: list[str] | None = None) -> di
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "ensp_getCampusPlan",
-        "description": "Return the built-in eNSP campus course-design plan: devices, links, VLANs, services, NAT, ACLs.",
+        "description": "Return the built-in eNSP campus network example plan: devices, links, VLANs, services, NAT, ACLs.",
         "inputSchema": _schema({}),
     },
     {
@@ -26,7 +26,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "ensp_generateCampusConfigs",
-        "description": "Return all Huawei VRP configs for the built-in campus course-design topology.",
+        "description": "Return all Huawei VRP configs for the built-in campus network topology.",
         "inputSchema": _schema({}),
     },
     {

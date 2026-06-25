@@ -578,7 +578,7 @@ def build_topo_xml() -> str:
         (1365, 435, "Management VLAN50 + monitor host"),
         (530, 695, "Distribution: Teacher / Student / Lab / Guest"),
         (520, 890, "Access: VLAN10,20,30,50,60 clients"),
-        (60, 1225, "Course checks: 6 VLANs, Access/Trunk, Inter-VLAN, OSPF, DHCP, DNS/Web/FTP, NAT/PAT, 2 ACLs"),
+        (60, 1225, "Network checks: 6 VLANs, Access/Trunk, Inter-VLAN, OSPF, DHCP, DNS/Web/FTP, NAT/PAT, 2 ACLs"),
     ]
     for left, top, content in tips:
         right = left + max(100, min(760, 8 * len(content)))
@@ -665,7 +665,7 @@ def write_docs(out_dir: Path) -> None:
 
 
 def render_test_plan_markdown() -> str:
-    return """# eNSP 校园网课设验收计划
+    return """# eNSP 校园网验收计划
 
 ## 连通性
 - PC-TEACH1 获取 DHCP 地址后 ping `192.168.40.10`。

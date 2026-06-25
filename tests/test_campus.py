@@ -25,7 +25,7 @@ def test_edge_config_uses_supported_second_core_link() -> None:
     assert "ip address 10.0.0.5 255.255.255.252" in commands
 
 
-def test_verification_plan_has_course_design_evidence() -> None:
+def test_verification_plan_has_network_lab_evidence() -> None:
     plan = verification_plan()
     assert "AR-EDGE" in plan["deviceChecks"]
     assert "display nat session all" in plan["deviceChecks"]["AR-EDGE"]

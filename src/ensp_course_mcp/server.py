@@ -263,7 +263,7 @@ async def _run() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="eNSP course-design MCP server")
+    parser = argparse.ArgumentParser(description="eNSP automation MCP server")
     parser.parse_args()
     import asyncio
 

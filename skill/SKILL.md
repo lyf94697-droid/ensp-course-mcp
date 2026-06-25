@@ -1,13 +1,13 @@
 ---
 name: ensp-course-mcp
-description: Use when the user wants to generate Huawei eNSP campus-network course-design topologies, VRP configs, Telnet automation, or verification plans.
+description: Use when the user wants to generate Huawei eNSP topology projects, VRP configs, Telnet automation, or verification plans.
 ---
 
-# eNSP Course MCP Skill
+# eNSP Automation MCP Skill
 
 使用这个 skill 时，优先通过 MCP 工具完成：
 
-1. `ensp_getCampusPlan`：查看内置校园网课程设计方案。
+1. `ensp_getCampusPlan`：查看内置校园网示例方案。
 2. `ensp_generateCampusProject`：生成 `.topo`、VRP 配置、服务手动步骤、测试计划。
 3. eNSP 打开 `.topo` 并启动设备后，使用：
    - `ensp_scanTelnetPorts`

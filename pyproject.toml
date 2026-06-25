@@ -1,12 +1,12 @@
 [project]
 name = "ensp-course-mcp"
 version = "0.1.0"
-description = "Original eNSP course-design MCP: generate campus topology projects, VRP configs, Telnet automation, and verification plans."
+description = "eNSP automation MCP: generate topology projects, VRP configs, Telnet automation, and verification plans."
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 authors = [{ name = "lyfhf" }]
 license = { text = "MIT" }
-keywords = ["mcp", "ensp", "campus-network", "network-course-design", "huawei-vrp"]
+keywords = ["mcp", "ensp", "campus-network", "network-automation", "huawei-vrp"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Education",

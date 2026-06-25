@@ -1,3 +1,3 @@
-"""eNSP course design MCP server."""
+"""eNSP automation MCP server."""
 
 __version__ = "0.1.0"
