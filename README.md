@@ -41,8 +41,8 @@ PC / Server 的 IP 和 DNS/Web/FTP 图形服务也不一定能由 `.topo` 稳定
 ## 快速安装
 
 ```powershell
-git clone https://github.com/<your-name>/ensp-course-mcp.git
-cd ensp-course-mcp
+git clone https://github.com/<your-name>/ensp-automation-mcp.git
+cd ensp-automation-mcp
 pip install -e . --no-deps --no-build-isolation
 ```
 
@@ -59,8 +59,8 @@ pip install -e .
 ```json
 {
   "mcpServers": {
-    "ensp-course-mcp": {
-      "command": "ensp-course-mcp",
+    "ensp-automation-mcp": {
+      "command": "ensp-automation-mcp",
       "args": []
     }
   }
@@ -70,8 +70,8 @@ pip install -e .
 Codex 风格 TOML 配置示例：
 
 ```toml
-[mcp_servers.ensp-course-mcp]
-command = "ensp-course-mcp"
+[mcp_servers.ensp-automation-mcp]
+command = "ensp-automation-mcp"
 args = []
 ```
 
@@ -159,8 +159,8 @@ User: ftpuser / cisco
 ## 开发
 
 ```powershell
-python -m py_compile (Get-ChildItem -Path .\src\ensp_course_mcp -Filter *.py | ForEach-Object { $_.FullName })
-python -c "from ensp_course_mcp.tools import TOOLS; print(len(TOOLS)); print([t['name'] for t in TOOLS])"
+python -m py_compile (Get-ChildItem -Path .\src\ensp_automation_mcp -Filter *.py | ForEach-Object { $_.FullName })
+python -c "from ensp_automation_mcp.tools import TOOLS; print(len(TOOLS)); print([t['name'] for t in TOOLS])"
 ```
 
 ## 许可证

@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "ensp-course-mcp": {
-      "command": "ensp-course-mcp",
+    "ensp-automation-mcp": {
+      "command": "ensp-automation-mcp",
       "args": []
     }
   }

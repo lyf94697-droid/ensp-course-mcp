@@ -1,5 +1,5 @@
 ---
-name: ensp-course-mcp
+name: ensp-automation-mcp
 description: Use when the user wants to generate Huawei eNSP topology projects, VRP configs, Telnet automation, or verification plans.
 ---
 

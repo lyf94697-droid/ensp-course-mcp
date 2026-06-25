@@ -166,7 +166,7 @@ def _batch_save_campus(host: str, base_port: int) -> dict[str, Any]:
 
 
 def build_server() -> Server:
-    app = Server("ensp-course-mcp")
+    app = Server("ensp-automation-mcp")
     telnet = TelnetManager()
 
     @app.list_tools()

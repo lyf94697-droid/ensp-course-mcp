@@ -1,5 +1,5 @@
 [project]
-name = "ensp-course-mcp"
+name = "ensp-automation-mcp"
 version = "0.1.0"
 description = "eNSP automation MCP: generate topology projects, VRP configs, Telnet automation, and verification plans."
 readme = "README.md"
@@ -27,7 +27,7 @@ dev = [
 ]
 
 [project.scripts]
-ensp-course-mcp = "ensp_course_mcp.server:main"
+ensp-automation-mcp = "ensp_automation_mcp.server:main"
 
 [build-system]
 requires = ["setuptools>=61"]

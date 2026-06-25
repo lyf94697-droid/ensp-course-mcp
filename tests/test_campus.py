@@ -1,4 +1,4 @@
-from ensp_course_mcp.campus import build_config_set, build_plan, verification_plan
+from ensp_automation_mcp.campus import build_config_set, build_plan, verification_plan
 
 
 def test_builtin_plan_shape() -> None:

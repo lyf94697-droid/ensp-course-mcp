@@ -3,8 +3,8 @@
 ## 1. 安装
 
 ```powershell
-git clone https://github.com/<your-name>/ensp-course-mcp.git
-cd ensp-course-mcp
+git clone https://github.com/<your-name>/ensp-automation-mcp.git
+cd ensp-automation-mcp
 pip install -e . --no-deps --no-build-isolation
 ```
 
@@ -15,8 +15,8 @@ pip install -e . --no-deps --no-build-isolation
 ```json
 {
   "mcpServers": {
-    "ensp-course-mcp": {
-      "command": "ensp-course-mcp",
+    "ensp-automation-mcp": {
+      "command": "ensp-automation-mcp",
       "args": []
     }
   }
@@ -26,8 +26,8 @@ pip install -e . --no-deps --no-build-isolation
 Codex TOML：
 
 ```toml
-[mcp_servers.ensp-course-mcp]
-command = "ensp-course-mcp"
+[mcp_servers.ensp-automation-mcp]
+command = "ensp-automation-mcp"
 args = []
 ```
 
