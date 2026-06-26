@@ -647,13 +647,13 @@ def write_docs(out_dir: Path) -> None:
     (out_dir / "service_manual_steps.md").write_text(
         """# eNSP Server 服务手动步骤
 
-如果 eNSP 的 Server 服务没有随工程自动恢复，按下面点：
+如果 eNSP 的 Server 服务没有随工程自动恢复，按下面手动设置：
 
-1. `SRV-DNS`：设置 IP `192.168.40.10/24`，网关 `192.168.40.1`，开启 DNS，添加：
+1. `SRV-DNS`：IP `192.168.40.10/24`，网关 `192.168.40.1`，开启 DNS，添加：
    - `www.campus.local -> 192.168.40.20`
    - `ftp.campus.local -> 192.168.40.30`
-2. `SRV-WEB`：设置 IP `192.168.40.20/24`，网关 `192.168.40.1`，DNS `192.168.40.10`，开启 HTTP。
-3. `SRV-FTP`：设置 IP `192.168.40.30/24`，网关 `192.168.40.1`，DNS `192.168.40.10`，开启 FTP，添加用户 `ftpuser / cisco`。
+2. `SRV-WEB`：IP `192.168.40.20/24`，网关 `192.168.40.1`，DNS `192.168.40.10`，开启 HTTP。
+3. `SRV-FTP`：IP `192.168.40.30/24`，网关 `192.168.40.1`，DNS `192.168.40.10`，开启 FTP，添加用户 `ftpuser / cisco`。
 
 拓扑和网络侧配置已经把三台服务器放在 VLAN40。
 """,
@@ -663,9 +663,8 @@ def write_docs(out_dir: Path) -> None:
     (out_dir / "topology_plan.json").write_text(__import__("json").dumps(build_plan(), ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "verification_plan.json").write_text(__import__("json").dumps(verification_plan(), ensure_ascii=False, indent=2), encoding="utf-8")
 
-
 def render_test_plan_markdown() -> str:
-    return """# eNSP 校园网验收计划
+    return """# eNSP 校园网络验收计划
 
 ## 连通性
 - PC-TEACH1 获取 DHCP 地址后 ping `192.168.40.10`。
@@ -688,10 +687,9 @@ def render_test_plan_markdown() -> str:
 ## 调试案例
 - 现象：学生区不能访问管理区。
 - 排查：地址 -> VLAN -> Trunk -> 路由表 -> ACL 命中。
-- 根因：ACL 3000 按设计拒绝。
-- 修复演示：临时删除过滤或加更高优先级 permit。
+- 根因：ACL 3000 按设计拒绝学生区到管理区的访问。
+- 修复演示：临时删除过滤策略，或增加更高优先级的 permit 规则。
 """
-
 
 def generate_project(
     output_dir: str | Path,

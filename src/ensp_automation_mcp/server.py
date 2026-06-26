@@ -11,6 +11,13 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 
 from .campus import build_config_set, build_plan, generate_project, verification_plan
+from .standard import (
+    build_standard_config_set,
+    build_standard_plan,
+    generate_standard_project,
+    standard_port_order,
+    standard_verification_plan,
+)
 from .telnet_client import TelnetManager
 from .tools import TOOLS, TOOLS_BY_NAME
 
@@ -37,6 +44,8 @@ PORT_ORDER = [
     "LSW-WIFI-ACC",
     "LSW-IOT-ACC",
 ]
+
+SHOWCASE_PORT_ORDER = PORT_ORDER
 
 TOP_LEVEL_PREFIXES = (
     "sysname ",
@@ -84,8 +93,29 @@ def _bool(args: dict[str, Any], key: str, default: bool) -> bool:
     return bool(value)
 
 
-def _campus_port_map(base_port: int) -> dict[str, int]:
-    return {name: base_port + index for index, name in enumerate(PORT_ORDER)}
+def _template(args: dict[str, Any]) -> str:
+    value = str(args.get("template") or "showcase").strip().lower()
+    if value in {"complex", "full", "showcase"}:
+        return "showcase"
+    if value in {"standard", "std"}:
+        return "standard"
+    raise ValueError("template must be one of: showcase, standard")
+
+
+def _template_port_order(template: str) -> list[str]:
+    if template == "standard":
+        return standard_port_order()
+    return SHOWCASE_PORT_ORDER
+
+
+def _template_config_set(template: str) -> dict[str, Any]:
+    if template == "standard":
+        return build_standard_config_set()
+    return build_config_set()
+
+
+def _campus_port_map(base_port: int, template: str) -> dict[str, int]:
+    return {name: base_port + index for index, name in enumerate(_template_port_order(template))}
 
 
 def _vrp_cli_lines(config: str) -> list[str]:
@@ -115,10 +145,10 @@ def _send_telnet(tn: telnetlib.Telnet, command: str, wait_ms: int) -> str:
     return _read_telnet(tn, wait_ms)
 
 
-def _batch_apply_campus(host: str, base_port: int, wait_ms: int) -> dict[str, Any]:
-    port_map = _campus_port_map(base_port)
+def _batch_apply_campus(host: str, base_port: int, wait_ms: int, template: str) -> dict[str, Any]:
+    port_map = _campus_port_map(base_port, template)
     results: list[dict[str, Any]] = []
-    for item in build_config_set()["configs"]:
+    for item in _template_config_set(template)["configs"]:
         device_name = str(item["deviceName"])
         port = port_map[device_name]
         bad: list[dict[str, str]] = []
@@ -137,14 +167,15 @@ def _batch_apply_campus(host: str, base_port: int, wait_ms: int) -> dict[str, An
             results.append({"deviceName": device_name, "port": port, "success": False, "error": str(exc)})
     return {
         "success": all(result.get("success") for result in results),
+        "template": template,
         "configured": sum(1 for result in results if result.get("success")),
         "total": len(results),
         "results": results,
     }
 
 
-def _batch_save_campus(host: str, base_port: int) -> dict[str, Any]:
-    port_map = _campus_port_map(base_port)
+def _batch_save_campus(host: str, base_port: int, template: str) -> dict[str, Any]:
+    port_map = _campus_port_map(base_port, template)
     results: list[dict[str, Any]] = []
     for device_name, port in port_map.items():
         try:
@@ -159,6 +190,7 @@ def _batch_save_campus(host: str, base_port: int) -> dict[str, Any]:
             results.append({"deviceName": device_name, "port": port, "success": False, "error": str(exc)})
     return {
         "success": all(result.get("success") for result in results),
+        "template": template,
         "saved": sum(1 for result in results if result.get("success")),
         "total": len(results),
         "results": results,
@@ -186,18 +218,31 @@ def build_server() -> Server:
             raise ValueError(f"Unknown tool: {name}")
         args = _args(arguments)
         if name == "ensp_getCampusPlan":
-            return _text({"success": True, "plan": build_plan()})
+            template = _template(args)
+            plan = build_standard_plan() if template == "standard" else build_plan()
+            return _text({"success": True, "template": template, "plan": plan})
         if name == "ensp_generateCampusProject":
-            result = generate_project(
-                output_dir=str(args.get("outputDir") or r"E:\mc\ENSP_Campus_MCP"),
-                project_name=str(args.get("projectName") or "Campus_eNSP_MCP"),
-                overwrite=_bool(args, "overwrite", True),
-            )
+            template = _template(args)
+            if template == "standard":
+                result = generate_standard_project(
+                    output_dir=str(args.get("outputDir") or r"E:\mc\ENSP_Campus_Standard_MCP"),
+                    project_name=str(args.get("projectName") or "Campus_Standard_eNSP"),
+                    overwrite=_bool(args, "overwrite", True),
+                )
+            else:
+                result = generate_project(
+                    output_dir=str(args.get("outputDir") or r"E:\mc\ENSP_Campus_MCP"),
+                    project_name=str(args.get("projectName") or "Campus_eNSP_MCP"),
+                    overwrite=_bool(args, "overwrite", True),
+                )
             return _text(result)
         if name == "ensp_generateCampusConfigs":
-            return _text({"success": True, "configSet": build_config_set()})
+            template = _template(args)
+            return _text({"success": True, "template": template, "configSet": _template_config_set(template)})
         if name == "ensp_getVerificationPlan":
-            return _text({"success": True, "verificationPlan": verification_plan()})
+            template = _template(args)
+            plan = standard_verification_plan() if template == "standard" else verification_plan()
+            return _text({"success": True, "template": template, "verificationPlan": plan})
         if name == "ensp_scanTelnetPorts":
             result = telnet.scan_ports(
                 host=str(args.get("host") or "127.0.0.1"),
@@ -231,16 +276,20 @@ def build_server() -> Server:
             )
             return _text(result)
         if name == "ensp_applyCampusConfigsByPortRange":
+            template = _template(args)
             result = _batch_apply_campus(
                 host=str(args.get("host") or "127.0.0.1"),
                 base_port=_int(args, "basePort", 2000),
                 wait_ms=_int(args, "waitMs", 40),
+                template=template,
             )
             return _text(result)
         if name == "ensp_saveCampusConfigsByPortRange":
+            template = _template(args)
             result = _batch_save_campus(
                 host=str(args.get("host") or "127.0.0.1"),
                 base_port=_int(args, "basePort", 2000),
+                template=template,
             )
             return _text(result)
         if name == "ensp_telnetListSessions":

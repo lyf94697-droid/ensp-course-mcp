@@ -7,17 +7,26 @@ def _schema(properties: dict[str, Any], required: list[str] | None = None) -> di
     return {"type": "object", "properties": properties, "required": required or []}
 
 
+TEMPLATE_PROPERTY = {
+    "type": "string",
+    "enum": ["showcase", "standard"],
+    "default": "showcase",
+    "description": "showcase = larger visual topology; standard = smaller defense-friendly topology.",
+}
+
+
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "ensp_getCampusPlan",
-        "description": "Return the built-in eNSP campus network example plan: devices, links, VLANs, services, NAT, ACLs.",
-        "inputSchema": _schema({}),
+        "description": "Return a built-in eNSP campus network example plan: devices, links, VLANs, services, NAT, ACLs.",
+        "inputSchema": _schema({"template": TEMPLATE_PROPERTY}),
     },
     {
         "name": "ensp_generateCampusProject",
         "description": "Generate a complete eNSP campus project: .topo, embedded vrpcfg.zip per VRP device, plain configs, service steps, and test plan.",
         "inputSchema": _schema(
             {
+                "template": TEMPLATE_PROPERTY,
                 "outputDir": {"type": "string", "default": "E:\\\\mc\\\\ENSP_Campus_MCP"},
                 "projectName": {"type": "string", "default": "Campus_eNSP_MCP"},
                 "overwrite": {"type": "boolean", "default": True},
@@ -26,13 +35,13 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "ensp_generateCampusConfigs",
-        "description": "Return all Huawei VRP configs for the built-in campus network topology.",
-        "inputSchema": _schema({}),
+        "description": "Return all Huawei VRP configs for the selected built-in campus network topology.",
+        "inputSchema": _schema({"template": TEMPLATE_PROPERTY}),
     },
     {
         "name": "ensp_getVerificationPlan",
         "description": "Return verification commands, service tests, ACL/NAT tests, and a complete debug case.",
-        "inputSchema": _schema({}),
+        "inputSchema": _schema({"template": TEMPLATE_PROPERTY}),
     },
     {
         "name": "ensp_scanTelnetPorts",
@@ -87,9 +96,10 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "ensp_applyCampusConfigsByPortRange",
-        "description": "Apply the built-in campus VRP configs to eNSP devices by the generated default port map: AR-ISP=2000 through LSW-IOT-ACC=2019.",
+        "description": "Apply built-in campus VRP configs to eNSP devices by generated default port map. For standard: AR-ISP=2000 through LSW-ACCESS=2003.",
         "inputSchema": _schema(
             {
+                "template": TEMPLATE_PROPERTY,
                 "host": {"type": "string", "default": "127.0.0.1"},
                 "basePort": {"type": "integer", "default": 2000},
                 "waitMs": {"type": "integer", "default": 40},
@@ -98,9 +108,10 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "ensp_saveCampusConfigsByPortRange",
-        "description": "Send interactive save/y to all generated campus VRP devices by default port map.",
+        "description": "Send interactive save/y to all generated campus VRP devices by selected template port map.",
         "inputSchema": _schema(
             {
+                "template": TEMPLATE_PROPERTY,
                 "host": {"type": "string", "default": "127.0.0.1"},
                 "basePort": {"type": "integer", "default": 2000},
             }
