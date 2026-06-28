@@ -22,6 +22,22 @@ def test_config_set_contains_expected_vrp_devices() -> None:
     assert {"AR-EDGE", "AR-CORE-A", "AR-CORE-B", "LSW-CORE1"} <= device_names
 
 
+def test_campus_server_nodes_do_not_prefill_fragile_settings() -> None:
+    plan = build_plan()
+    server_devices = [item for item in plan["devices"] if item["model"] == "Server"]
+    assert server_devices
+    assert all(item["settings"] == "" for item in server_devices)
+
+
+def test_campus_switch_config_covers_shifted_ensp_ports() -> None:
+    config_set = build_config_set()
+    server_sw = next(item for item in config_set["configs"] if item["deviceName"] == "LSW-SERVER")
+    core_sw = next(item for item in config_set["configs"] if item["deviceName"] == "LSW-CORE1")
+    assert "interface GigabitEthernet0/0/3\n port link-type trunk" in server_sw["commands"]
+    assert "interface GigabitEthernet0/0/13\n port link-type access\n port default vlan 40" in server_sw["commands"]
+    assert "interface GigabitEthernet0/0/10\n port link-type trunk" in core_sw["commands"]
+
+
 def test_edge_config_uses_supported_second_core_link() -> None:
     config_set = build_config_set()
     edge = next(item for item in config_set["configs"] if item["deviceName"] == "AR-EDGE")
@@ -29,6 +45,16 @@ def test_edge_config_uses_supported_second_core_link() -> None:
     assert "interface Ethernet0/0/0" in commands
     assert "interface Vlanif100" in commands
     assert "ip address 10.0.0.5 255.255.255.252" in commands
+
+
+def test_campus_guest_acl_allows_own_gateway_before_campus_deny() -> None:
+    config_set = build_config_set()
+    core_b = next(item for item in config_set["configs"] if item["deviceName"] == "AR-CORE-B")
+    commands = core_b["commands"]
+    permit = "rule 1 permit ip source 192.168.60.0 0.0.0.255 destination 192.168.60.1 0.0.0.0"
+    deny = "rule 5 deny ip source 192.168.60.0 0.0.0.255 destination 192.168.0.0 0.0.255.255"
+    assert permit in commands
+    assert commands.index(permit) < commands.index(deny)
 
 
 def test_verification_plan_has_network_lab_evidence() -> None:
@@ -63,6 +89,7 @@ def test_standard_edge_config_has_core_features() -> None:
     assert "interface GigabitEthernet0/0/1.60" in commands
     assert "acl number 3000" in commands
     assert "acl number 3001" in commands
+    assert "rule 1 permit ip source 192.168.60.0 0.0.0.255 destination 192.168.60.1 0.0.0.0" in commands
 
 
 def test_standard_verification_plan_has_evidence() -> None:

@@ -101,10 +101,10 @@ DEVICES: list[Device] = [
     Device("LSW-STU-ACC2", "S5700", 1180, 960, "acc_student_2"),
     Device("LSW-WIFI-ACC", "S5700", 1360, 960, "acc_guest_1"),
     Device("LSW-IOT-ACC", "S5700", 1540, 960, "acc_guest_2"),
-    Device("SRV-DNS", "Server", 130, 720, settings=pc_settings(1, "192.168.40.10", "255.255.255.0", "192.168.40.1", "192.168.40.10")),
-    Device("SRV-WEB", "Server", 130, 560, settings=pc_settings(2, "192.168.40.20", "255.255.255.0", "192.168.40.1", "192.168.40.10")),
-    Device("SRV-FTP", "Server", 130, 400, settings=pc_settings(3, "192.168.40.30", "255.255.255.0", "192.168.40.1", "192.168.40.10")),
-    Device("SRV-MON", "Server", 300, 400, settings=pc_settings(4, "192.168.50.20", "255.255.255.0", "192.168.50.1", "192.168.40.10")),
+    Device("SRV-DNS", "Server", 130, 720),
+    Device("SRV-WEB", "Server", 130, 560),
+    Device("SRV-FTP", "Server", 130, 400),
+    Device("SRV-MON", "Server", 300, 400),
     Device("PC-TEACH1", "PC", 210, 1130, settings=pc_settings(5, dhcp=True)),
     Device("PC-TEACH2", "PC", 520, 1130, settings=pc_settings(6, dhcp=True)),
     Device("PC-STUDENT1", "PC", 630, 1130, settings=pc_settings(7, dhcp=True)),
@@ -385,6 +385,7 @@ ip pool VLAN60_GUEST
  dns-list 192.168.40.10
 #
 acl number 3001
+ rule 1 permit ip source 192.168.60.0 0.0.0.255 destination 192.168.60.1 0.0.0.0
  rule 5 deny ip source 192.168.60.0 0.0.0.255 destination 192.168.0.0 0.0.255.255
  rule 10 permit ip
 #
@@ -439,8 +440,10 @@ def switch_config(name: str, role: str) -> str:
     }
     lines = [config_header(name.replace("-", "_"))]
     lines.append("vlan batch 10 20 30 40 50 60\n#\n")
+    # Some eNSP builds expose generated link indices as the next displayed GE port.
+    # Configure the intended port and its common shifted neighbor to keep projects portable.
     if role.startswith("core_sw"):
-        for port in range(1, 10):
+        for port in range(1, 11):
             lines.append(
                 f"interface GigabitEthernet0/0/{port}\n"
                 " port link-type trunk\n"
@@ -448,7 +451,7 @@ def switch_config(name: str, role: str) -> str:
                 "#\n"
             )
     elif role.startswith("dist_"):
-        for port in (1, 2, 10, 11):
+        for port in range(1, 14):
             lines.append(
                 f"interface GigabitEthernet0/0/{port}\n"
                 " port link-type trunk\n"
@@ -456,7 +459,7 @@ def switch_config(name: str, role: str) -> str:
                 "#\n"
             )
     elif role in {"server_sw", "mgmt_sw"}:
-        for port in (1, 2):
+        for port in range(1, 4):
             lines.append(
                 f"interface GigabitEthernet0/0/{port}\n"
                 " port link-type trunk\n"
@@ -464,7 +467,7 @@ def switch_config(name: str, role: str) -> str:
                 "#\n"
             )
         access_vlan = role_vlan[role]
-        for port in range(10, 13):
+        for port in range(10, 14):
             lines.append(
                 f"interface GigabitEthernet0/0/{port}\n"
                 " port link-type access\n"
@@ -473,14 +476,15 @@ def switch_config(name: str, role: str) -> str:
                 "#\n"
             )
     elif role.startswith("acc_"):
-        lines.append(
-            "interface GigabitEthernet0/0/1\n"
-            " port link-type trunk\n"
-            f" port trunk allow-pass vlan {trunks_all}\n"
-            "#\n"
-        )
+        for port in range(1, 4):
+            lines.append(
+                f"interface GigabitEthernet0/0/{port}\n"
+                " port link-type trunk\n"
+                f" port trunk allow-pass vlan {trunks_all}\n"
+                "#\n"
+            )
         access_vlan = role_vlan[role]
-        for port in range(10, 13):
+        for port in range(10, 14):
             lines.append(
                 f"interface GigabitEthernet0/0/{port}\n"
                 " port link-type access\n"

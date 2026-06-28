@@ -33,9 +33,9 @@ STANDARD_DEVICES: list[Device] = [
     Device("AR-EDGE", "AR1220", 820, 240, "edge"),
     Device("LSW-CORE", "S5700", 820, 430, "core_sw"),
     Device("LSW-ACCESS", "S5700", 600, 630, "access_sw"),
-    Device("SRV-DNS", "Server", 1110, 290, settings=pc_settings(1, "192.168.40.10", "255.255.255.0", "192.168.40.1", "192.168.40.10")),
-    Device("SRV-WEB", "Server", 1110, 410, settings=pc_settings(2, "192.168.40.20", "255.255.255.0", "192.168.40.1", "192.168.40.10")),
-    Device("SRV-FTP", "Server", 1110, 530, settings=pc_settings(3, "192.168.40.30", "255.255.255.0", "192.168.40.1", "192.168.40.10")),
+    Device("SRV-DNS", "Server", 1110, 290),
+    Device("SRV-WEB", "Server", 1110, 410),
+    Device("SRV-FTP", "Server", 1110, 530),
     Device("PC-ADMIN", "PC", 1110, 650, settings=pc_settings(4, "192.168.50.10", "255.255.255.0", "192.168.50.1", "192.168.40.10")),
     Device("PC-TEACH1", "PC", 320, 820, settings=pc_settings(5, dhcp=True)),
     Device("PC-STUDENT1", "PC", 520, 820, settings=pc_settings(6, dhcp=True)),
@@ -137,6 +137,7 @@ acl number 3000
  rule 10 permit ip
 #
 acl number 3001
+ rule 1 permit ip source 192.168.60.0 0.0.0.255 destination 192.168.60.1 0.0.0.0
  rule 5 deny ip source 192.168.60.0 0.0.0.255 destination 192.168.0.0 0.0.255.255
  rule 10 permit ip
 #
@@ -196,22 +197,23 @@ def standard_switch_config(name: str) -> str:
     lines = [config_header(name.replace("-", "_"))]
     lines.append("vlan batch 10 20 30 40 50 60\n#\n")
     if name == "LSW-CORE":
-        for port in (1, 2):
+        for port in (1, 2, 3):
             lines.append(
                 f"interface GigabitEthernet0/0/{port}\n"
                 " port link-type trunk\n"
                 f" port trunk allow-pass vlan {trunks_all}\n"
                 "#\n"
             )
-        access_ports = {10: "40", 11: "40", 12: "40", 13: "50"}
+        access_ports = {10: "40", 11: "40", 12: "40", 13: "40", 14: "50"}
     elif name == "LSW-ACCESS":
-        lines.append(
-            "interface GigabitEthernet0/0/1\n"
-            " port link-type trunk\n"
-            f" port trunk allow-pass vlan {trunks_all}\n"
-            "#\n"
-        )
-        access_ports = {10: "10", 11: "20", 12: "30", 13: "60"}
+        for port in (1, 2, 3):
+            lines.append(
+                f"interface GigabitEthernet0/0/{port}\n"
+                " port link-type trunk\n"
+                f" port trunk allow-pass vlan {trunks_all}\n"
+                "#\n"
+            )
+        access_ports = {10: "10", 11: "10", 12: "20", 13: "30", 14: "60"}
     else:
         raise ValueError(name)
     for port, vlan in access_ports.items():
