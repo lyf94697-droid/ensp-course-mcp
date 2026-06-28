@@ -77,6 +77,39 @@ def pc_settings(
         f" -simpc_dhcp_state {1 if dhcp else 0} "
         " -simpc_dhcpv6_state 0 "
         " -simpc_dns_auto_state 0 "
+        " -simpc_igmp_version 1 "
+        " -simpc_group_ip_start 0.0.0.0 "
+        " -simpc_src_ip_start 0.0.0.0 "
+        " -simpc_group_num 0 "
+        " -simpc_group_step 0 "
+        " -simpc_src_num 0 "
+        " -simpc_src_step 0 "
+        " -simpc_type MODE_IS_INCLUDE "
+    )
+
+
+def server_settings(
+    index: int,
+    ip: str,
+    mask: str,
+    gateway: str,
+    dns1: str = "192.168.40.10",
+    dns_records: list[tuple[str, str]] | None = None,
+) -> str:
+    dnslist = "NULL"
+    if dns_records:
+        dnslist = "".join(f"_{host}_{address}" for host, address in dns_records)
+    return (
+        f"-domain 0 -eth {mac_for(index)} "
+        f"-ipaddr {ip} "
+        f"-ipmask {mask} "
+        f"-gateway {gateway} "
+        "-ipv6addr 2000::2 "
+        "-ipv6gateway 2000::1 "
+        "-prefixlen 64 "
+        f"-ipv4dns {dns1} "
+        "-ipv6dns 3000::1 "
+        f"-dnslist {dnslist}"
     )
 
 
@@ -101,10 +134,23 @@ DEVICES: list[Device] = [
     Device("LSW-STU-ACC2", "S5700", 1180, 960, "acc_student_2"),
     Device("LSW-WIFI-ACC", "S5700", 1360, 960, "acc_guest_1"),
     Device("LSW-IOT-ACC", "S5700", 1540, 960, "acc_guest_2"),
-    Device("SRV-DNS", "Server", 130, 720),
-    Device("SRV-WEB", "Server", 130, 560),
-    Device("SRV-FTP", "Server", 130, 400),
-    Device("SRV-MON", "Server", 300, 400),
+    Device(
+        "SRV-DNS",
+        "Server",
+        130,
+        720,
+        settings=server_settings(
+            1,
+            "192.168.40.10",
+            "255.255.255.0",
+            "192.168.40.1",
+            "192.168.40.10",
+            [("ftp.campus.local", "192.168.40.30"), ("www.campus.local", "192.168.40.20")],
+        ),
+    ),
+    Device("SRV-WEB", "Server", 130, 560, settings=server_settings(2, "192.168.40.20", "255.255.255.0", "192.168.40.1")),
+    Device("SRV-FTP", "Server", 130, 400, settings=server_settings(3, "192.168.40.30", "255.255.255.0", "192.168.40.1")),
+    Device("SRV-MON", "Server", 300, 400, settings=server_settings(4, "192.168.50.20", "255.255.255.0", "192.168.50.1")),
     Device("PC-TEACH1", "PC", 210, 1130, settings=pc_settings(5, dhcp=True)),
     Device("PC-TEACH2", "PC", 520, 1130, settings=pc_settings(6, dhcp=True)),
     Device("PC-STUDENT1", "PC", 630, 1130, settings=pc_settings(7, dhcp=True)),
@@ -216,6 +262,22 @@ def anchor(src: tuple[float, float], dst: tuple[float, float], parallel: int = 0
 
 def xml_attr(value: str) -> str:
     return escape(value, {'"': "&quot;"})
+
+
+def settings_value(settings: str, key: str) -> str:
+    parts = settings.split()
+    for index, part in enumerate(parts[:-1]):
+        if part == key:
+            return parts[index + 1]
+    return ""
+
+
+def endpoint_system_mac(device: Device) -> str:
+    if device.model == "PC":
+        return settings_value(device.settings, "-simpc_mac")
+    if device.model == "Server":
+        return settings_value(device.settings, "-eth")
+    return ""
 
 
 def build_plan() -> dict[str, Any]:
@@ -531,10 +593,13 @@ def build_topo_xml() -> str:
         if is_vrp:
             com_port += 1
         bootmode = "0" if is_vrp else "1"
+        system_mac = endpoint_system_mac(device)
+        system_mac_attr = f' system_mac="{xml_attr(system_mac)}"' if system_mac else ""
         lines.append(
             f'        <dev id="{ids[device.name]}" name="{xml_attr(device.name)}" model="{device.model}" '
             f'settings="{xml_attr(device.settings)}" com_port="{port}" bootmode="{bootmode}" '
-            f'cx="{device.x:.6f}" cy="{device.y:.6f}" edit_left="{int(device.x + 27)}" edit_top="{int(device.y + 54)}">'
+            f'cx="{device.x:.6f}" cy="{device.y:.6f}" edit_left="{int(device.x + 27)}" edit_top="{int(device.y + 54)}"'
+            f'{system_mac_attr}>'
         )
         lines.append(slot_xml(device.model).rstrip("\n"))
         lines.append("        </dev>")

@@ -11,7 +11,9 @@ from .campus import (
     anchor,
     config_header,
     device_id,
+    endpoint_system_mac,
     pc_settings,
+    server_settings,
     slot_xml,
     write_vrp_config,
     xml_attr,
@@ -33,9 +35,22 @@ STANDARD_DEVICES: list[Device] = [
     Device("AR-EDGE", "AR1220", 820, 240, "edge"),
     Device("LSW-CORE", "S5700", 820, 430, "core_sw"),
     Device("LSW-ACCESS", "S5700", 600, 630, "access_sw"),
-    Device("SRV-DNS", "Server", 1110, 290),
-    Device("SRV-WEB", "Server", 1110, 410),
-    Device("SRV-FTP", "Server", 1110, 530),
+    Device(
+        "SRV-DNS",
+        "Server",
+        1110,
+        290,
+        settings=server_settings(
+            1,
+            "192.168.40.10",
+            "255.255.255.0",
+            "192.168.40.1",
+            "192.168.40.10",
+            [("ftp.campus.local", "192.168.40.30"), ("www.campus.local", "192.168.40.20")],
+        ),
+    ),
+    Device("SRV-WEB", "Server", 1110, 410, settings=server_settings(2, "192.168.40.20", "255.255.255.0", "192.168.40.1")),
+    Device("SRV-FTP", "Server", 1110, 530, settings=server_settings(3, "192.168.40.30", "255.255.255.0", "192.168.40.1")),
     Device("PC-ADMIN", "PC", 1110, 650, settings=pc_settings(4, "192.168.50.10", "255.255.255.0", "192.168.50.1", "192.168.40.10")),
     Device("PC-TEACH1", "PC", 320, 820, settings=pc_settings(5, dhcp=True)),
     Device("PC-STUDENT1", "PC", 520, 820, settings=pc_settings(6, dhcp=True)),
@@ -256,10 +271,13 @@ def build_standard_topo_xml() -> str:
         if is_vrp:
             com_port += 1
         bootmode = "0" if is_vrp else "1"
+        system_mac = endpoint_system_mac(device)
+        system_mac_attr = f' system_mac="{xml_attr(system_mac)}"' if system_mac else ""
         lines.append(
             f'        <dev id="{ids[device.name]}" name="{xml_attr(device.name)}" model="{device.model}" '
             f'settings="{xml_attr(device.settings)}" com_port="{port}" bootmode="{bootmode}" '
-            f'cx="{device.x:.6f}" cy="{device.y:.6f}" edit_left="{int(device.x + 27)}" edit_top="{int(device.y + 54)}">'
+            f'cx="{device.x:.6f}" cy="{device.y:.6f}" edit_left="{int(device.x + 27)}" edit_top="{int(device.y + 54)}"'
+            f'{system_mac_attr}>'
         )
         lines.append(slot_xml(device.model).rstrip("\n"))
         lines.append("        </dev>")

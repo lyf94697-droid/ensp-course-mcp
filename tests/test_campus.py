@@ -22,11 +22,18 @@ def test_config_set_contains_expected_vrp_devices() -> None:
     assert {"AR-EDGE", "AR-CORE-A", "AR-CORE-B", "LSW-CORE1"} <= device_names
 
 
-def test_campus_server_nodes_do_not_prefill_fragile_settings() -> None:
+def test_campus_server_nodes_prefill_valid_network_settings() -> None:
     plan = build_plan()
-    server_devices = [item for item in plan["devices"] if item["model"] == "Server"]
-    assert server_devices
-    assert all(item["settings"] == "" for item in server_devices)
+    server_devices = {item["name"]: item for item in plan["devices"] if item["model"] == "Server"}
+    assert {"SRV-DNS", "SRV-WEB", "SRV-FTP", "SRV-MON"} <= set(server_devices)
+    assert "-ipaddr 192.168.40.10" in server_devices["SRV-DNS"]["settings"]
+    assert "-gateway 192.168.40.1" in server_devices["SRV-DNS"]["settings"]
+    assert "_www.campus.local_192.168.40.20" in server_devices["SRV-DNS"]["settings"]
+    assert "-ipaddr 192.168.40.20" in server_devices["SRV-WEB"]["settings"]
+    assert "-gateway 192.168.40.1" in server_devices["SRV-WEB"]["settings"]
+    assert "-ipaddr 192.168.40.30" in server_devices["SRV-FTP"]["settings"]
+    assert "-gateway 192.168.40.1" in server_devices["SRV-FTP"]["settings"]
+    assert "-ipaddr -ipaddr" not in " ".join(item["settings"] for item in server_devices.values())
 
 
 def test_campus_switch_config_covers_shifted_ensp_ports() -> None:
@@ -108,3 +115,7 @@ def test_generate_standard_project(tmp_path) -> None:
     assert result["configDeviceCount"] == 4
     assert (tmp_path / "standard" / "Standard_Test.topo").exists()
     assert (tmp_path / "standard" / "configs" / "AR-EDGE.cfg").exists()
+    topo = (tmp_path / "standard" / "Standard_Test.topo").read_text(encoding="utf-8")
+    assert 'name="SRV-DNS"' in topo
+    assert "-ipaddr 192.168.40.10" in topo
+    assert "system_mac=" in topo
